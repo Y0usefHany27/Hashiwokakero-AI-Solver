@@ -1,42 +1,51 @@
 # Hashiwokakero AI Solver
 
-A comparison of three approaches for solving Hashiwokakero (Hashi) puzzles:
-- Backtracking
-- Genetic Algorithm (GA)
-- Memetic Algorithm (MA)
+A research project comparing three approaches for solving Hashiwokakero (Hashi) puzzles:
+
+- **Backtracking**
+- **Genetic Algorithm (GA)**
+- **Memetic Algorithm (MA)**
+
+The three solvers will share one puzzle representation and one validation layer so that their results can be compared fairly.
+
+## Architecture
+
+See [docs/architecture.md](docs/architecture.md) for the component diagram, responsibilities, and data flow.
 
 ## Dataset
 
-Source: [Puzzlekit Dataset – Hashi](https://github.com/SmilingWayne/puzzlekit-dataset/tree/main/assets/data/Hashi)
+The project uses the published **Hashi** dataset from [SmilingWayne/puzzlekit-dataset](https://github.com/SmilingWayne/puzzlekit-dataset/tree/main/assets/data/Hashi).
 
-The project will use a reproducible sample of 50 instances (seed: 42).
-The original dataset is not bundled in this repository. See `data/source/README.md`
-for acquisition and attribution notes.
+Download the complete upstream Hashi collection into `data/source/raw/`:
 
-## Project status
+```bash
+python scripts/download_dataset.py
+```
 
-Initial repository scaffold. Dataset parsing, puzzle validation, and solver
-implementations are to be completed and tested against the actual source format.
+Dataset structure, schema, provenance, and usage notes are documented in [data/source/README.md](data/source/README.md) and [docs/dataset.md](docs/dataset.md).
+
+**No 50-instance subset is created by this repository setup.** Dataset selection and experimental sampling are intentionally left for a later project step.
 
 ## Setup
 
 ```bash
 python -m venv .venv
-# Windows: .venv\Scripts\activate
+# Windows: .venv\\Scripts\\activate
 # macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-## Select the sample
+## Project status
 
-After placing the downloaded Hashi JSON files in `data/source/raw/`, inspect
-their actual schema and adapt `scripts/select_dataset.py` if needed:
+- [x] Initial repository structure
+- [x] Architecture and dataset documentation
+- [x] Upstream dataset download script
+- [ ] Puzzle parser and shared validator
+- [ ] Backtracking solver
+- [ ] Genetic Algorithm solver
+- [ ] Memetic Algorithm solver
+- [ ] Benchmarking and visualization
 
-```bash
-python scripts/select_dataset.py
-```
+## Attribution
 
-## License and attribution
-
-Check the original dataset repository's license and attribution requirements
-before redistributing any puzzle data or solutions.
+Dataset source: [Puzzlekit Dataset](https://github.com/SmilingWayne/puzzlekit-dataset). The download script retrieves files directly from the upstream repository; it does not modify or redistribute a bundled copy. Check the upstream repository for current license and attribution terms before redistributing downloaded data.
