@@ -9,37 +9,24 @@ A research project comparing three approaches for solving Hashiwokakero (Hashi) 
 The three solvers share one puzzle representation and validation layer so their results can be compared fairly.
 
 ## Repository structure
-
-```text
-Hashiwokakero-AI-Solver/
-├── README.md
+hashi_solver/
 ├── requirements.txt
-├── .gitignore
-├── data/
-│   ├── source/
-│   │   └── README.md
-│   └── selected/
-│       └── .gitkeep
-├── scripts/
-│   ├── download_dataset.py
-│   └── select_dataset.py
-├── src/
-│   ├── core/
-│   ├── algorithms/
-│   ├── genetic/
-│   ├── evaluation/
-│   └── visualization/
-├── app/
-│   ├── main.py
-│   └── components/
-├── experiments/
-│   ├── compare_algorithms.py
-│   └── results/
-├── tests/
-└── docs/
-    ├── architecture.md
-    ├── algorithms.md
-    └── dataset.md
+├── core/
+│   ├── __init__.py
+│   ├── models.py               # Island, CandidateEdge, ValidationReport, SolveStep, SolverResult
+│   ├── puzzle_graph.py         # Matrix -> Candidate Graph G=(V,E) + crossing conflict precomputation
+│   ├── validator.py            # Pre-solve feasibility checker + Tarjan Union-Find rule evaluator
+│   └── generator.py            # Solvable puzzle generator (Spanning Tree + non-crossing bridges)
+├── solvers/
+│   ├── __init__.py
+│   ├── base_solver.py          # Abstract interface with live on_step callback
+│   ├── backtracking_solver.py  # Exact DFS Backtracking + domain/capacity/crossing pruning
+│   ├── genetic_solver.py       # Pure GA (configurable selection, crossover, mutation, survivors)
+│   └── memetic_solver.py       # MA (inherits GA + Lamarckian local search refinement)
+└── ui/
+    ├── __init__.py
+    ├── renderer.py             # Live SVG board renderer (color-coded islands, double bridges, crossings)
+    └── app.py                  # 3-Tab Streamlit application (Interactive, Compare, Operator Lab)
 ```
 
 See [docs/architecture.md](docs/architecture.md) for the component diagram, responsibilities, and data flow. See [docs/algorithms.md](docs/algorithms.md) for the planned solver descriptions.
