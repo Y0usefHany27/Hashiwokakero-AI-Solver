@@ -7,8 +7,8 @@ A research project comparing three approaches for solving Hashiwokakero (Hashi) 
 - **Memetic Algorithm (MA)**
 
 The three solvers share one puzzle representation and validation layer so their results can be compared fairly.
-
 ## Repository structure
+```
 hashi_solver/
 ├── requirements.txt
 ├── core/
