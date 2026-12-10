@@ -1,0 +1,36 @@
+# Virtual Environments
+venv/
+env/
+ENV/
+
+# Python Cache
+*.pyo
+*.pyd
+*$py.class
+
+# IDEs
+.vscode/
+.idea/
+*.iml
+
+# OS
+Thumbs.db
+Desktop.ini
+
+# Test & Coverage
+.coverage
+htmlcov/
+.tox/
+.nox/
+
+# Build
+build/
+dist/
+*.egg-info/
+
+# Logs
+*.log
+
+# Temporary Files
+*.tmp
+*.bak
