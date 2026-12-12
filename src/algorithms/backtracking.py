@@ -121,7 +121,9 @@ class BacktrackingSolver(BaseSolver):
                     perf_counter() - profile_start
                 )
 
-        def emit_state(event):
+        def emit_state(event: str) -> None:
+            """Send the current search state to the UI."""
+
             if state_callback is not None:
                 state_callback({
                     "assignments": assignments.copy(),
@@ -129,7 +131,6 @@ class BacktrackingSolver(BaseSolver):
                     "nodes_explored": nodes_explored,
                     "backtracks": backtracks,
                 })
-
 
         def undo_assignments(edge_ids: list[int]) -> None:
             """Remove assignments and notify the UI."""
@@ -142,7 +143,9 @@ class BacktrackingSolver(BaseSolver):
                     changed = True
 
             if changed:
-                emit_state("Backtracking: removing previous assignments")
+                emit_state(
+                    "Backtracking: removing previous assignments"
+                )
 
         def propagate_forced_assignments() -> tuple[bool, list[int]]:
             """
@@ -243,6 +246,7 @@ class BacktrackingSolver(BaseSolver):
                     forced_assignments += 1
 
                     emit_state("Applying forced bridge assignment")
+
                 constraint_checks += 1
 
                 if not profiled_partial_assignment_valid():
@@ -517,27 +521,30 @@ class BacktrackingSolver(BaseSolver):
                 )
 
             if not propagation_valid:
-                undo_assignments(forced_edges)
                 backtracks += 1
+                emit_state("Backtracking: propagation failed")
+                undo_assignments(forced_edges)
                 return False
-
 
             if (
                 progress_callback is not None
                 and progress_interval > 0
                 and nodes_explored % progress_interval == 0
             ):
+                elapsed = perf_counter() - start_time
+
                 progress_callback({
                     "nodes_explored": nodes_explored,
                     "backtracks": backtracks,
                     "constraint_checks": constraint_checks,
                     "connectivity_checks": connectivity_checks,
-                    "elapsed": perf_counter() - start_time,
+                    "elapsed": elapsed,
                     "speed": (
-                        nodes_explored / (perf_counter() - start_time)
-                        if perf_counter() - start_time > 0
+                        nodes_explored / elapsed
+                        if elapsed > 0
                         else 0
-                    ),})
+                    ),
+                })
 
             # Connectivity can only become more restricted when an edge
             # changes from undecided to zero.
@@ -551,8 +558,9 @@ class BacktrackingSolver(BaseSolver):
 
                 if not profiled_connectivity_check():
                     connectivity_prunes += 1
-                    undo_assignments(forced_edges)
                     backtracks += 1
+                    emit_state("Backtracking: connectivity prune")
+                    undo_assignments(forced_edges)
                     return False
 
             # Validate a complete assignment.
@@ -563,8 +571,9 @@ class BacktrackingSolver(BaseSolver):
                     solution = assignments.copy()
                     return True
 
-                undo_assignments(forced_edges)
                 backtracks += 1
+                emit_state("Backtracking: invalid complete solution")
+                undo_assignments(forced_edges)
                 return False
 
             profile_start = perf_counter()
@@ -578,8 +587,9 @@ class BacktrackingSolver(BaseSolver):
                 )
 
             if island_id is None or not options:
-                undo_assignments(forced_edges)
                 backtracks += 1
+                emit_state("Backtracking: no feasible island options")
+                undo_assignments(forced_edges)
                 return False
 
             # Branch on a complete local assignment.
@@ -591,6 +601,7 @@ class BacktrackingSolver(BaseSolver):
                     branch_edges.append(edge_id)
 
                     emit_state("Trying a new bridge assignment")
+
                 constraint_checks += 1
 
                 if profiled_partial_assignment_valid():
@@ -602,13 +613,19 @@ class BacktrackingSolver(BaseSolver):
                     if search(check_connectivity=branch_has_zero):
                         return True
 
-                undo_assignments(branch_edges)
-
+                # Do not count an interrupted search as a failed branch.
                 if stopped_by_limit:
+                    undo_assignments(branch_edges)
                     undo_assignments(forced_edges)
                     return False
 
+                # A branch has failed. Record the backtrack before
+                # notifying the UI and removing its assignments.
                 backtracks += 1
+
+                emit_state("Backtracking: previous branch failed")
+
+                undo_assignments(branch_edges)
 
             undo_assignments(forced_edges)
             return False

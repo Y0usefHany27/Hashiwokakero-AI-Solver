@@ -2,7 +2,6 @@
 """Hashiwokakero AI Solver - Modern Dark Interface."""
 
 import time
-import textwrap
 import html
 import streamlit as st
 import plotly.graph_objects as go
@@ -80,9 +79,7 @@ st.markdown(
         border-radius: 16px;
     }
 
-    /* =========================================
-       LANDING PAGE HERO
-    ========================================= */
+    /* LANDING PAGE HERO */
 
     .hero-wrapper {
         text-align: center;
@@ -126,9 +123,7 @@ st.markdown(
         margin: 25px auto 0 auto;
     }
 
-    /* =========================================
-       SECTION HEADINGS
-    ========================================= */
+    /* SECTION HEADINGS */
 
     .section-heading {
         color: #F3F6FC;
@@ -145,9 +140,7 @@ st.markdown(
         margin-bottom: 18px;
     }
 
-    /* =========================================
-       RADIO OPTION CARDS
-    ========================================= */
+    /* RADIO OPTION CARDS */
 
     div[data-testid="stRadio"] div[role="radiogroup"] {
         display: flex;
@@ -200,9 +193,7 @@ st.markdown(
         margin-right: 8px;
     }
 
-    /* =========================================
-       BUTTONS
-    ========================================= */
+    /* BUTTONS */
 
     .stButton > button {
         background: linear-gradient(135deg, #3189D2, #286EAE);
@@ -230,9 +221,7 @@ st.markdown(
         box-shadow: none;
     }
 
-    /* =========================================
-       INPUTS
-    ========================================= */
+    /* INPUTS */
 
     div[data-baseweb="select"] > div,
     div[data-baseweb="input"] > div,
@@ -248,9 +237,7 @@ st.markdown(
         box-shadow: 0 0 0 1px var(--accent-strong);
     }
 
-    /* =========================================
-       METRICS
-    ========================================= */
+    /* METRICS */
 
     [data-testid="stMetric"] {
         background: var(--surface);
@@ -267,9 +254,7 @@ st.markdown(
         color: var(--text);
     }
 
-    /* =========================================
-       TABLES AND EXPANDERS
-    ========================================= */
+    /* TABLES AND EXPANDERS */
 
     [data-testid="stDataFrame"] {
         border: 1px solid var(--border);
@@ -299,9 +284,7 @@ st.markdown(
         visibility: hidden;
     }
 
-    /* =========================================
-       MOBILE
-    ========================================= */
+    /* MOBILE */
 
     @media(max-width:700px) {
         .block-container {
@@ -322,8 +305,7 @@ st.markdown(
         }
     }
 
-
-    /* Transparent Details Tables */
+    /* TRANSPARENT DETAILS TABLES */
 
     [data-testid="stDataFrame"] {
         background: transparent !important;
@@ -529,16 +511,11 @@ def draw_board(puzzle, solution):
 
 def render_landing_page():
 
-    # =========================================
-    # MAIN PROJECT TITLE
-    # =========================================
-
     hero_html = (
         '<div class="hero-wrapper">'
         '<div class="hero-icon">🧩</div>'
         '<h1 class="hero-title">HASHIWOKAKERO '
         '<span>SOLVER</span></h1>'
-
         '<div class="hero-divider"></div>'
         '</div>'
     )
@@ -547,9 +524,8 @@ def render_landing_page():
         hero_html,
         unsafe_allow_html=True
     )
-    # =========================================
+
     # ALGORITHM SELECTION
-    # =========================================
 
     st.markdown(
         """
@@ -600,9 +576,7 @@ def render_landing_page():
     st.write("")
     st.write("")
 
-    # =========================================
     # DIFFICULTY SELECTION
-    # =========================================
 
     st.markdown(
         """
@@ -697,11 +671,7 @@ def render_landing_page():
                     language="text"
                 )
 
-
-
-    # =========================================
     # START SOLVING BUTTON
-    # =========================================
 
     st.write("")
     st.write("")
@@ -732,9 +702,8 @@ def render_landing_page():
 
 
 # =========================================================
-# SOLVER PAGE
+# TRANSPARENT TABLE
 # =========================================================
-
 
 def render_transparent_table(data):
 
@@ -824,6 +793,11 @@ def render_transparent_table(data):
 
     st.markdown(table_html, unsafe_allow_html=True)
 
+
+# =========================================================
+# SOLVER PAGE
+# =========================================================
+
 def render_solver_page():
 
     solver_hero = (
@@ -831,7 +805,6 @@ def render_solver_page():
         '<h1 class="hero-title" style="font-size:38px;">'
         'PUZZLE SOLVER'
         '</h1>'
-
         '</div>'
     )
 
@@ -840,9 +813,7 @@ def render_solver_page():
         unsafe_allow_html=True
     )
 
-    # =========================================
     # ADVANCED SETTINGS
-    # =========================================
 
     with st.sidebar:
 
@@ -866,6 +837,22 @@ def render_solver_page():
             key="solver_animation_speed",
         )
 
+        # Only one Value Order selector
+        value_orders = {
+            "0 → 1 → 2 (Zero First)": [0, 1, 2],
+            "2 → 1 → 0 (Double First)": [2, 1, 0],
+            "1 → 0 → 2 (Single First)": [1, 0, 2],
+        }
+
+        value_order_label = st.selectbox(
+            "Bridge Value Order",
+            options=list(value_orders.keys()),
+            index=1,
+            key="solver_value_order",
+        )
+
+        selected_value_order = value_orders[value_order_label]
+
         st.divider()
 
         st.caption(
@@ -876,13 +863,7 @@ def render_solver_page():
             f"Difficulty: {st.session_state.difficulty}"
         )
 
-
-
-
-
-    # =========================================
     # LOAD PUZZLE
-    # =========================================
 
     try:
 
@@ -915,9 +896,7 @@ def render_solver_page():
         unsafe_allow_html=True,
     )
 
-    # =========================================
     # RUN SOLVER
-    # =========================================
 
     if (
         st.session_state.solver_result is None
@@ -977,10 +956,31 @@ def render_solver_page():
             live_step_counter["count"] += 1
 
             live_status.info(
-                f"{state['event']}  |  "
-                f"Nodes: {state['nodes_explored']:,}  |  "
+                f"{state['event']} | "
+                f"Nodes: {state['nodes_explored']:,} | "
                 f"Backtracks: {state['backtracks']:,}"
             )
+
+            with progress_area.container():
+
+                st.caption("LIVE SEARCH STATISTICS")
+
+                col1, col2, col3 = st.columns(3)
+
+                col1.metric(
+                    "Nodes Explored",
+                    f"{state['nodes_explored']:,}",
+                )
+
+                col2.metric(
+                    "Backtracks",
+                    f"{state['backtracks']:,}",
+                )
+
+                col3.metric(
+                    "Search Events",
+                    f"{live_step_counter['count']:,}",
+                )
 
             current_figure = draw_board(
                 puzzle,
@@ -995,7 +995,7 @@ def render_solver_page():
 
             time.sleep(animation_speed)
 
-        # Execute Backtracking
+        # EXECUTE BACKTRACKING
 
         try:
 
@@ -1006,11 +1006,16 @@ def render_solver_page():
                 result = solver.solve(
                     puzzle,
                     config={
+                        # Use the value selected in the Sidebar
                         "max_nodes": int(max_nodes),
-                        "progress_interval": 100,
+
+                        # Use the selected bridge value order
+                        "value_order": selected_value_order,
+
+                        "progress_interval": 1,
                         "progress_callback": update_progress,
                         "state_callback": update_search_state,
-                    },
+                    }
                 )
 
             st.session_state.solver_result = result
@@ -1021,9 +1026,7 @@ def render_solver_page():
 
         st.rerun()
 
-    # =========================================
     # HANDLE ERRORS
-    # =========================================
 
     if st.session_state.solver_error is not None:
 
@@ -1046,15 +1049,9 @@ def render_solver_page():
 
     result = st.session_state.solver_result
 
-
-
-    # =========================================
     # FINAL SOLUTION
-    # =========================================
 
     if result.success:
-
-
 
         final_figure = draw_board(
             puzzle,
@@ -1076,16 +1073,7 @@ def render_solver_page():
 
         st.success("Solution found.")
 
-        # Validation
-
-
-
-        st.markdown(
-            """
-
-            """,
-            unsafe_allow_html=True,
-        )
+        # VALIDATION
 
         if is_valid:
 
@@ -1099,9 +1087,7 @@ def render_solver_page():
                 "The solution failed validation."
             )
 
-        # =========================================
         # PERFORMANCE
-        # =========================================
 
         st.divider()
 
@@ -1140,13 +1126,64 @@ def render_solver_page():
             f"{result.constraint_checks:,}",
         )
 
+        # BACKTRACKING DETAILS
 
+        st.write("")
 
-        # =========================================
+        with st.expander("Backtracking Details", expanded=True):
+
+            metadata = result.metadata or {}
+
+            detail1, detail2, detail3 = st.columns(3)
+
+            detail1.metric(
+                "Forced Assignments",
+                f"{metadata.get('forced_assignments', 0):,}",
+            )
+
+            detail2.metric(
+                "Connectivity Checks",
+                f"{metadata.get('connectivity_checks', 0):,}",
+            )
+
+            detail3.metric(
+                "Connectivity Prunes",
+                f"{metadata.get('connectivity_prunes', 0):,}",
+            )
+
+            st.write("**Search Configuration**")
+
+            st.write(
+                f"Value Order: {metadata.get('value_order', [])}"
+            )
+
+            st.write(
+                f"Branch Strategy: {metadata.get('branch_strategy', 'N/A')}"
+            )
+
+            st.write(
+                f"Propagation: {metadata.get('propagation', False)}"
+            )
+
+            st.divider()
+
+            if result.backtracks > 0:
+
+                st.success(
+                    f"Backtracking occurred! "
+                    f"The solver recorded {result.backtracks:,} backtracks."
+                )
+
+            else:
+
+                st.info(
+                    "No failed branches were encountered. "
+                    "Constraint propagation may have solved the puzzle "
+                    "without requiring a rollback."
+                )
+
         # ISLAND AND BRIDGE DETAILS
-        # =========================================
 
-        # Build Island Data
         actual_degrees = calculate_island_degrees(
             graph,
             result.solution,
@@ -1174,7 +1211,8 @@ def render_solver_page():
                 ),
             })
 
-        # Build Bridge Data
+        # BUILD BRIDGE DATA
+
         bridge_data = []
 
         for edge in graph.edges:
@@ -1195,8 +1233,8 @@ def render_solver_page():
                     ),
                 })
 
+        # DETAILS SELECTION
 
-        # Details Selection
         if "details_view" not in st.session_state:
             st.session_state.details_view = None
 
@@ -1208,30 +1246,35 @@ def render_solver_page():
         col1, col2 = st.columns(2)
 
         with col1:
+
             if st.button(
                 "Island Details",
                 key="island_details_btn",
                 use_container_width=True,
                 type="primary" if st.session_state.details_view == "islands" else "secondary",
             ):
+
                 st.session_state.details_view = (
                     None if st.session_state.details_view == "islands"
                     else "islands"
                 )
 
         with col2:
+
             if st.button(
                 "Bridge Details",
                 key="bridge_details_btn",
                 use_container_width=True,
                 type="primary" if st.session_state.details_view == "bridges" else "secondary",
             ):
+
                 st.session_state.details_view = (
                     None if st.session_state.details_view == "bridges"
                     else "bridges"
                 )
 
-        # Display selected table only
+        # DISPLAY SELECTED TABLE
+
         if st.session_state.details_view == "islands":
 
             render_transparent_table(island_data)
@@ -1240,9 +1283,48 @@ def render_solver_page():
 
             render_transparent_table(bridge_data)
 
-    # =========================================
+    else:
+
+        st.warning(result.message)
+
+        st.markdown("### Search Statistics")
+
+        metric1, metric2, metric3 = st.columns(3)
+
+        metric1.metric(
+            "Runtime",
+            f"{result.runtime_seconds:.4f} s",
+        )
+
+        metric2.metric(
+            "Nodes Explored",
+            f"{result.nodes_explored:,}",
+        )
+
+        metric3.metric(
+            "Backtracks",
+            f"{result.backtracks:,}",
+        )
+
+        with st.expander("Backtracking Details", expanded=True):
+
+            metadata = result.metadata or {}
+
+            st.write(
+                f"Forced Assignments: "
+                f"{metadata.get('forced_assignments', 0):,}"
+            )
+
+            st.write(
+                f"Connectivity Prunes: "
+                f"{metadata.get('connectivity_prunes', 0):,}"
+            )
+
+            st.write(
+                f"Value Order: {metadata.get('value_order', [])}"
+            )
+
     # SOLVE ANOTHER PUZZLE
-    # =========================================
 
     st.write("")
 
